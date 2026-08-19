@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diction — Your Personal Dictionary Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="appScreen">
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo"><span class="dot"></span>Diction</div>
+    <ul class="sb-nav">
+      <li><button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard</button></li>
+      <li><button class="nav-btn" data-view="search" onclick="switchView('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search</button></li>
+      <li><button class="nav-btn" data-view="bookmarks" onclick="switchView('bookmarks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 16.5 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Bookmarks</button></li>
+      <li><button class="nav-btn" data-view="history" onclick="switchView('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        History</button></li>
+      <li><button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings</button></li>
+    </ul>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="icon-btn mobile-toggle" onclick="openSidebar()" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title" id="topbarTitle">Dashboard<span id="topbarSub"></span></div>
+      </div>
+      <div class="search-wrapper topbar-search">
+        <div class="search-bar">
+          <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search a word…" autocomplete="off" autocorrect="off" spellcheck="false" />
+          <button class="search-btn" onclick="doSearch()">Search</button>
+        </div>
+        <div class="suggest-dropdown" id="suggestDropdown"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="toggleDark()" id="dmBtn" aria-label="Toggle dark mode">
+          <svg id="dmIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div></div><div class="stat-num" id="statSearches">0</div><div class="stat-label">Total Searches</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 16.5 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div></div><div class="stat-num" id="statBookmarks">0</div><div class="stat-label">Bookmarked Words</div></div>
+          <div class="stat-num" style="display:none"></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div></div><div class="stat-num" id="statStreak">1</div><div class="stat-label">Day Streak</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div></div><div class="stat-num" id="statHistory">0</div><div class="stat-label">Recent Words</div></div>
+        </div>
+
+        <div class="search-section">
+          <div class="recent-bar" id="recentBar"></div>
+        </div>
+
+        <div id="wotdContent">
+          <div class="wotd-card"><div class="loader" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff;"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Quick Tips</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+            <div><div style="margin-bottom:0.4rem;color:var(--brand);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div><strong style="font-size:0.9rem;">Audio Pronunciation</strong><p style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">Click Listen on any word to hear it spoken.</p></div>
+            <div><div style="margin-bottom:0.4rem;color:var(--brand);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 16.5 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div><strong style="font-size:0.9rem;">Save Favorites</strong><p style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">Bookmark words you want to remember later.</p></div>
+            <div><div style="margin-bottom:0.4rem;color:var(--brand);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><strong style="font-size:0.9rem;">Autosuggest</strong><p style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">Start typing and pick from live suggestions.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEARCH RESULT VIEW -->
+      <section class="view" id="view-search">
+        <div class="panel">
+          <div id="resultContent">
+            <div class="state-box"><span class="state-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span><div class="state-title">Search for a word</div><div class="settings-sub">Use the search bar on the Dashboard to get started.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOKMARKS VIEW -->
+      <section class="view" id="view-bookmarks">
+        <div class="panel">
+          <div class="panel-title">Bookmarked Words</div>
+          <div id="bookmarksList"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section class="view" id="view-history">
+        <div class="panel">
+          <div class="panel-title">Search History <button class="danger-btn" onclick="clearHistory()">Clear All</button></div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="panel section-gap">
+          <div class="panel-title">Appearance</div>
+          <div class="settings-row">
+            <div><div class="settings-label">Dark Mode</div><div class="settings-sub">Switch between light and dark themes</div></div>
+            <button class="toggle" id="darkToggle" onclick="toggleDark()"></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Data</div>
+          <div class="settings-row">
+            <div><div class="settings-label">Clear Search History</div><div class="settings-sub">Remove all recent lookups</div></div>
+            <button class="danger-btn" onclick="clearHistory()">Clear</button>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Clear Bookmarks</div><div class="settings-sub">Remove all saved words</div></div>
+            <button class="danger-btn" onclick="clearBookmarks()">Clear</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
